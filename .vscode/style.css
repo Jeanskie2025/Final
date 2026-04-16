@@ -1,0 +1,114 @@
+:root {
+    --bg-color: #f5f5f5;
+    --card-bg: #fff;
+    --primary-blue: #7494ec;
+    --text-main: #333;
+}
+
+body {
+    background: linear-gradient(to bottom right, #fbfb43, #cdeeff);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.weather-input {
+    display: flex;
+    gap: 10px;
+}
+
+.weather-input input {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    outline: none;
+}
+
+.weather-input button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: var(--primary-blue);
+    color: white;
+    cursor: pointer;
+}
+
+/* Layout Grid */
+.weather-data {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+}
+
+@media (max-width: 992px) {
+    .weather-data { grid-template-columns: 1fr; }
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+/* Weather Left Styles */
+.current-weather {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.day-forecast .forecast-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+}
+
+/* Highlights Grid */
+.highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.air-indices {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.hourly-forecast {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.hourly-forecast .card {
+    min-width: 100px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* AQI Colors */
+.aqi-1 { color: #2ecc71; }
+.aqi-2 { color: #f1c40f; }
+.aqi-3 { color: #e67e22; }
+.aqi-4 { color: #e74c3c; }
+.aqi-5 { color: #9b59b6; }

@@ -1,0 +1,111 @@
+let cityInput = document.getElementById('city_input'),
+    searchBtn = document.getElementById('searchBtn'),
+    locationBtn = document.getElementById('locationBtn'),
+    api_key = 'f6d8f2dc7f764497824180257262103', // Iyong WeatherAPI Key
+    currentWeatherCard = document.querySelectorAll('.weather-left .card')[0],
+    fiveDaysForecastCard = document.querySelector('.day-forecast'), 
+    aqiCard = document.querySelectorAll('.highlights .card')[0],
+    sunriseCard = document.querySelectorAll('.highlights .card')[1],
+    humidityVal = document.getElementById('humidityVal'),
+    pressureVal = document.getElementById('pressureVal'),
+    visibilityVal = document.getElementById('visibilityVal'),
+    windSpeedVal = document.getElementById('windSpeedVal'),
+    feelVal = document.getElementById('feelsVal'),
+    hourlyForecastCard = document.querySelector('.hourly-forecast');
+
+async function getWeatherDetails(city) {
+    let API_URL = `http://api.weatherapi.com/v1/forecast.json?key=${api_key}&q=${city}&days=5&aqi=yes`;
+
+    try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+
+        // 1. Air Quality Index (AQI)
+        let aqiData = data.current.air_quality;
+        let aqiIndex = data.current.air_quality['us-epa-index'];
+        let aqiStatus = ['Good', 'Moderate', 'Unhealthy for Sensitive Groups', 'Unhealthy', 'Very Unhealthy', 'Hazardous'];
+        
+        aqiCard.innerHTML = `
+            <div class="card-head">
+                <p>Air Quality Index</p>
+                <p class="air-index aqi-${aqiIndex}">${aqiStatus[aqiIndex - 1] || 'Unknown'}</p>
+            </div>
+            <div class="air-indices">
+                <i class="fa-regular fa-wind fa-3x"></i>
+                <div class="item"><p>PM2.5</p><h2>${aqiData.pm2_5.toFixed(1)}</h2></div>
+                <div class="item"><p>PM10</p><h2>${aqiData.pm10.toFixed(1)}</h2></div>
+                <div class="item"><p>SO2</p><h2>${aqiData.so2.toFixed(1)}</h2></div>
+                <div class="item"><p>CO</p><h2>${aqiData.co.toFixed(1)}</h2></div>
+                <div class="item"><p>O3</p><h2>${aqiData.o3.toFixed(1)}</h2></div>
+                <div class="item"><p>NO2</p><h2>${aqiData.no2.toFixed(1)}</h2></div>
+            </div>`;
+
+        // 2. Current Weather
+        currentWeatherCard.innerHTML = `
+            <div class="current weather">
+                <div class="details">
+                    <p>Now</p>
+                    <h2>${data.current.temp_c}&deg;C</h2>
+                    <p>${data.current.condition.text}</p>
+                </div>
+                <div class="weather-icon">
+                    <img src="${data.current.condition.icon}" alt="">
+                </div>
+            </div>
+            <hr>
+            <div class="card-footer">
+                <p><i class="fa-light fa-calendar"></i> ${data.location.localtime}</p>
+                <p><i class="fa-light fa-location-dot"></i> ${data.location.name}, ${data.location.country}</p>
+            </div>`;
+
+        // 3. Sunrise & Sunset
+        let {sunrise, sunset} = data.forecast.forecastday[0].astro;
+        sunriseCard.innerHTML = `
+            <div class="card-header"><p>Sunrise & Sunset</p></div>
+            <div class="sunrise-sunset">
+                <div class="item">
+                    <i class="fa-light fa-sunrise fa-4x"></i>
+                    <div><p>Sunrise</p><h2>${sunrise}</h2></div>
+                </div>
+                <div class="item">
+                    <i class="fa-light fa-sunset fa-4x"></i>
+                    <div><p>Sunset</p><h2>${sunset}</h2></div>
+                </div>
+            </div>`;
+
+        // 4. Other Highlights
+        humidityVal.innerHTML = `${data.current.humidity}%`;
+        pressureVal.innerHTML = `${data.current.pressure_mb}hPa`;
+        visibilityVal.innerHTML = `${data.current.vis_km}km`;
+        windSpeedVal.innerHTML = `${data.current.wind_kph}km/h`;
+        feelVal.innerHTML = `${data.current.feelslike_c}&deg;C`;
+
+        // 5. 5 Days Forecast
+        fiveDaysForecastCard.innerHTML = '';
+        data.forecast.forecastday.forEach(day => {
+            let date = new Date(day.date);
+            fiveDaysForecastCard.innerHTML += `
+                <div class="forecast-item">
+                    <div class="icon-wrapper">
+                        <img src="${day.day.condition.icon}" alt="">
+                        <span>${day.day.avgtemp_c}&deg;C</span>
+                    </div>
+                    <p>${date.getDate()} ${date.toLocaleString('en-us', {month:'short'})}</p>
+                    <p>${date.toLocaleString('en-us', {weekday:'long'})}</p>
+                </div>`;
+        });
+
+    } catch (error) {
+        console.error("Error:", error);
+        alert('Could not fetch weather data. Please check your API key or City name.');
+    }
+}
+
+// Search Button Event
+searchBtn.addEventListener('click', () => {
+    let city = cityInput.value.trim();
+    if(city) getWeatherDetails(city);
+});
+
+// Default load for your shop
+window.onload = () => getWeatherDetails('Binangonan');
